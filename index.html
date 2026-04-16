@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Activation Functions Explorer - Week 2 | SEAS 8525</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --bg:#F5F7FA; --card:#FFFFFF; --navy:#1A3A5C; --blue:#0077B6;
+  --blue-lt:#E8F4FD; --teal:#00838F; --teal-lt:#E0F6F8;
+  --green:#00695C; --green-lt:#E0F2F1;
+  --orange:#E65100; --orange-lt:#FFF3E0;
+  --red:#C62828; --red-lt:#FFEBEE;
+  --purple:#6A1B9A; --purple-lt:#F3E5F5;
+  --text:#1A2A3A; --text-s:#546E7A; --border:#CFD8DC;
+  --shadow:0 2px 10px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;}
+header{background:var(--navy);padding:18px 32px;}
+header h1{font-size:1.5rem;color:#fff;}
+header p{font-size:.9rem;color:#90B8D8;margin-top:4px;}
+.badge{background:var(--blue);color:#fff;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:4px;margin-left:10px;}
+
+main{max-width:1280px;margin:0 auto;padding:24px;}
+
+/* Orientation banner */
+.orient{background:var(--blue-lt);border:1px solid var(--blue);border-radius:10px;padding:16px 20px;margin-bottom:24px;font-size:.92rem;line-height:1.7;color:var(--navy);}
+.orient strong{color:var(--blue);}
+
+/* Tabs */
+.tab-row{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.tab-btn{padding:9px 22px;border-radius:8px;font-size:.93rem;font-weight:700;cursor:pointer;border:2px solid;transition:all .2s;}
+.tab-btn[data-fn="sigmoid"]{border-color:var(--blue);color:var(--blue);background:transparent;}
+.tab-btn[data-fn="sigmoid"].active,
+.tab-btn[data-fn="sigmoid"]:hover{background:var(--blue);color:#fff;}
+.tab-btn[data-fn="tanh"]{border-color:var(--teal);color:var(--teal);background:transparent;}
+.tab-btn[data-fn="tanh"].active,
+.tab-btn[data-fn="tanh"]:hover{background:var(--teal);color:#fff;}
+.tab-btn[data-fn="relu"]{border-color:var(--green);color:var(--green);background:transparent;}
+.tab-btn[data-fn="relu"].active,
+.tab-btn[data-fn="relu"]:hover{background:var(--green);color:#fff;}
+.tab-btn[data-fn="leaky"]{border-color:var(--orange);color:var(--orange);background:transparent;}
+.tab-btn[data-fn="leaky"].active,
+.tab-btn[data-fn="leaky"]:hover{background:var(--orange);color:#fff;}
+.tab-btn[data-fn="elu"]{border-color:var(--purple);color:var(--purple);background:transparent;}
+.tab-btn[data-fn="elu"].active,
+.tab-btn[data-fn="elu"]:hover{background:var(--purple);color:#fff;}
+.tab-btn[data-fn="compare"]{border-color:var(--navy);color:var(--navy);background:transparent;}
+.tab-btn[data-fn="compare"].active,
+.tab-btn[data-fn="compare"]:hover{background:var(--navy);color:#fff;}
+
+/* Main grid */
+.main-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:24px;}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr;}}
+
+/* Plot card */
+.plot-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px;}
+.plot-title{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:12px;}
+#plot-svg{width:100%;height:340px;display:block;}
+
+/* Slider */
+.slider-row{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.slider-row label{font-size:.88rem;font-weight:600;color:var(--text-s);min-width:80px;}
+#x-slider{flex:1;min-width:120px;accent-color:var(--blue);}
+.slider-values{font-size:.88rem;color:var(--text-s);}
+.slider-values span{font-weight:700;color:var(--text);}
+
+/* Dead ReLU toggle */
+.dead-row{margin-top:14px;display:flex;align-items:center;gap:12px;}
+.dead-toggle{padding:7px 18px;border-radius:7px;font-size:.85rem;font-weight:700;cursor:pointer;border:2px solid var(--red);color:var(--red);background:transparent;transition:all .2s;}
+.dead-toggle.active{background:var(--red);color:#fff;}
+.dead-label{font-size:.85rem;color:var(--text-s);}
+
+/* Info panel */
+.info-panel{display:flex;flex-direction:column;gap:14px;}
+.formula-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px;}
+.formula-card h3{font-size:.95rem;font-weight:700;margin-bottom:10px;}
+.formula-block{background:var(--bg);border-radius:8px;padding:10px 14px;margin:6px 0;font-size:.9rem;line-height:1.8;}
+.prop-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.prop-item{background:var(--bg);border-radius:7px;padding:8px 10px;font-size:.82rem;}
+.prop-item .label{font-weight:700;font-size:.78rem;margin-bottom:2px;color:var(--text-s);}
+
+/* Neuron demo */
+.neuron-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px;}
+.neuron-card h3{font-size:.95rem;font-weight:700;margin-bottom:10px;}
+.neuron-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.88rem;}
+.neuron-val{background:var(--bg);border-radius:6px;padding:5px 10px;font-weight:700;min-width:60px;text-align:center;}
+.neuron-arrow{font-size:1rem;color:var(--text-s);}
+
+/* Guidance card */
+.guidance-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:24px;}
+.guidance-card h3{font-size:.97rem;font-weight:700;color:var(--navy);margin-bottom:14px;}
+.guidance-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:800px){.guidance-grid{grid-template-columns:1fr;}}
+.guidance-section{background:var(--bg);border-radius:9px;padding:14px 16px;}
+.guidance-section .gs-label{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.guidance-section .gs-body{font-size:.87rem;line-height:1.65;color:var(--text);}
+.guidance-section .gs-body strong{color:var(--navy);}
+.risk-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;margin-bottom:8px;}
+.risk-vanishing{background:#FFEBEE;color:#C62828;border:1px solid #EF9A9A;}
+.risk-partial{background:#FFF8E1;color:#FF6F00;border:1px solid #FFE082;}
+.risk-low{background:#E0F2F1;color:#00695C;border:1px solid #80CBC4;}
+.gs-layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.layer-chip{background:var(--card);border:1.5px solid var(--border);border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:600;color:var(--text-s);}
+.layer-chip.primary{border-color:var(--blue);color:var(--blue);background:var(--blue-lt);}
+.layer-chip.avoid{border-color:var(--red);color:var(--red);background:var(--red-lt);}
+
+/* Compare section */
+.compare-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px;display:none;}
+.compare-card.active{display:block;}
+
+/* Table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:16px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;}
+.cmp-table td{padding:8px 12px;border-bottom:1px solid var(--border);}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:hover td{background:var(--blue-lt);}
+
+footer{text-align:center;padding:18px;color:var(--text-s);font-size:.8rem;border-top:1px solid var(--border);margin-top:24px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Activation Functions Explorer <span class="badge">Week 2 - Ch. 2</span></h1>
+  <p>SEAS 8525: Computer Vision and Generative AI - Interactive visualization of nonlinear activation functions. Dr. Elbasheer</p>
+</header>
+<main>
+
+<div class="orient">
+  <strong>What is this tool?</strong> Activation functions introduce the <em>nonlinearity</em> that makes deep networks powerful.
+  Without them, any depth of network collapses to a single linear transformation.
+  This explorer lets you visualize each activation function's shape, its derivative, and what happens to a neuron's output as you vary the input.
+  <br><br>
+  <strong>How to use:</strong> Click a tab to select an activation function. The main plot shows $f(x)$ (solid) and $f'(x)$ (dashed).
+  Drag the slider to move a live point along the curve. Check the formula and properties panel on the right.
+  The <strong>Compare All</strong> tab overlays all five functions on the same axes.
+</div>
+
+<div class="tab-row">
+  <button class="tab-btn active" data-fn="sigmoid" onclick="setFn('sigmoid')">Sigmoid</button>
+  <button class="tab-btn" data-fn="tanh"    onclick="setFn('tanh')">Tanh</button>
+  <button class="tab-btn" data-fn="relu"    onclick="setFn('relu')">ReLU</button>
+  <button class="tab-btn" data-fn="leaky"   onclick="setFn('leaky')">Leaky ReLU</button>
+  <button class="tab-btn" data-fn="elu"     onclick="setFn('elu')">ELU</button>
+  <button class="tab-btn" data-fn="compare" onclick="setFn('compare')">Compare All</button>
+</div>
+
+<div class="main-grid" id="single-view">
+  <div class="plot-card">
+    <div class="plot-title" id="plot-title">Sigmoid: $\sigma(x) = \frac{1}{1+e^{-x}}$</div>
+    <svg id="plot-svg" viewBox="0 0 580 340"></svg>
+    <div class="slider-row">
+      <label for="x-slider">Input $x$:</label>
+      <input type="range" id="x-slider" min="-5" max="5" step="0.05" value="0">
+      <div class="slider-values">
+        $x =$ <span id="x-val">0.00</span> &nbsp;|&nbsp;
+        $f(x) =$ <span id="fx-val">0.50</span> &nbsp;|&nbsp;
+        $f'(x) =$ <span id="dfx-val">0.25</span>
+      </div>
+    </div>
+    <div class="dead-row" id="dead-row" style="display:none">
+      <button class="dead-toggle" id="dead-btn" onclick="toggleDead()">Toggle Dead ReLU Demo</button>
+      <span class="dead-label" id="dead-label">Show what happens when all inputs are negative (neuron never activates).</span>
+    </div>
+  </div>
+
+  <div class="info-panel">
+    <div class="formula-card" id="formula-card">
+      <h3 id="fn-name">Sigmoid</h3>
+      <div class="formula-block" id="fn-formula">$$\sigma(x) = \frac{1}{1+e^{-x}}$$</div>
+      <div class="formula-block" id="fn-deriv">$$\sigma'(x) = \sigma(x)(1 - \sigma(x))$$</div>
+      <div class="prop-grid" id="prop-grid"></div>
+    </div>
+    <div class="neuron-card">
+      <h3>Live Neuron</h3>
+      <div class="neuron-row">
+        <span style="color:var(--text-s);font-size:.82rem;">Pre-activation</span>
+        <div class="neuron-val" id="neu-pre">0.00</div>
+      </div>
+      <div style="text-align:center;font-size:1.1rem;color:var(--text-s);margin:2px 0;">&#x2193; apply $f(x)$</div>
+      <div class="neuron-row">
+        <span style="color:var(--text-s);font-size:.82rem;">Output</span>
+        <div class="neuron-val" id="neu-out" style="background:var(--blue-lt);">0.50</div>
+      </div>
+      <div style="text-align:center;font-size:1.1rem;color:var(--text-s);margin:2px 0;">&#x2193; gradient</div>
+      <div class="neuron-row">
+        <span style="color:var(--text-s);font-size:.82rem;">$f'(x)$</span>
+        <div class="neuron-val" id="neu-deriv" style="background:var(--orange-lt);">0.25</div>
+      </div>
+      <p id="neuron-note" style="font-size:.8rem;color:var(--text-s);margin-top:10px;line-height:1.5;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Guidance card (shown for single-fn views only) -->
+<div class="guidance-card" id="guidance-card">
+  <h3 id="guidance-title">When to Use This Function</h3>
+  <div class="guidance-grid">
+    <div class="guidance-section">
+      <div class="gs-label" style="color:var(--navy);">&#9658; When to Use</div>
+      <div class="gs-body" id="g-when"></div>
+    </div>
+    <div class="guidance-section">
+      <div class="gs-label" style="color:var(--navy);">&#9888; Gradient Risk</div>
+      <div id="g-risk-badge"></div>
+      <div class="gs-body" id="g-risk"></div>
+    </div>
+    <div class="guidance-section">
+      <div class="gs-label" style="color:var(--navy);">&#9632; Common Layers</div>
+      <div class="gs-layers" id="g-layers"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Compare All view -->
+<div class="compare-card" id="compare-view">
+  <div class="plot-title">All Activation Functions — Overlay Comparison</div>
+  <svg id="cmp-svg" viewBox="0 0 760 360" style="width:100%;height:380px;display:block;"></svg>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;">
+    <span style="font-size:.85rem;"><span style="color:#0077B6;font-weight:700;">-</span> Sigmoid</span>
+    <span style="font-size:.85rem;"><span style="color:#00838F;font-weight:700;">-</span> Tanh</span>
+    <span style="font-size:.85rem;"><span style="color:#00695C;font-weight:700;">-</span> ReLU</span>
+    <span style="font-size:.85rem;"><span style="color:#E65100;font-weight:700;">-</span> Leaky ReLU</span>
+    <span style="font-size:.85rem;"><span style="color:#6A1B9A;font-weight:700;">-</span> ELU</span>
+  </div>
+  <table class="cmp-table" style="margin-top:20px;">
+    <thead><tr><th>Function</th><th>Formula</th><th>Range</th><th>Saturates?</th><th>Best use</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:700;color:#0077B6;">Sigmoid</td><td>$\sigma(x) = \frac{1}{1+e^{-x}}$</td><td>(0, 1)</td><td>Both ends</td><td>Binary output layer</td></tr>
+      <tr><td style="font-weight:700;color:#00838F;">Tanh</td><td>$\tanh(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$</td><td>(-1, 1)</td><td>Both ends</td><td>Hidden layers (older)</td></tr>
+      <tr><td style="font-weight:700;color:#00695C;">ReLU</td><td>$\max(0, x)$</td><td>[0, +inf)</td><td>Negative half</td><td>Default hidden layers</td></tr>
+      <tr><td style="font-weight:700;color:#E65100;">Leaky ReLU</td><td>$\max(0.01x, x)$</td><td>(-inf, +inf)</td><td>No</td><td>Fix dead neurons</td></tr>
+      <tr><td style="font-weight:700;color:#6A1B9A;">ELU</td><td>$x$ if $x>0$; $\alpha(e^x{-}1)$ else</td><td>(-alpha, +inf)</td><td>Soft left</td><td>Smooth gradients</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</main>
+<footer>SEAS 8525: Computer Vision and Generative AI - Week 2 - Generative Deep Learning (Foster, O'Reilly 2nd ed.)</footer>
+
+<script>
+const FNS = {
+  sigmoid: {
+    name: 'Sigmoid',
+    formulaTeX: String.raw`$$\sigma(x) = \frac{1}{1+e^{-x}}$$`,
+    derivTeX:   String.raw`$$\sigma'(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr)$$`,
+    titleTeX:   String.raw`Sigmoid: $\sigma(x) = \frac{1}{1+e^{-x}}$`,
+    f:  x => 1 / (1 + Math.exp(-x)),
+    df: x => { const s = 1/(1+Math.exp(-x)); return s*(1-s); },
+    color: '#0077B6',
+    range: '(0, 1)',
+    saturates: 'Yes - both ends',
+    use: 'Binary output',
+    note: x => Math.abs(x) > 3 ? 'Saturated region: gradient near zero. Vanishing gradient risk.' : 'Active region: gradient is highest near x=0.',
+    props: [
+      {label:'Range', val:'(0, 1)'},
+      {label:'Saturates', val:'Both ends'},
+      {label:'Zero-centered', val:'No (always > 0)'},
+      {label:'Gradient max', val:'0.25 at x=0'}
+    ],
+    guidance: {
+      whenToUse: 'Use sigmoid <strong>only at the output layer</strong> when you need a probability between 0 and 1 - for example, binary classification (dog vs. cat). It is the natural choice because its range is (0, 1) and pairs directly with binary cross-entropy loss.',
+      gradientRisk: 'vanishing',
+      gradientDetail: 'The derivative saturates to nearly zero for $|x| > 3$. In a 5-layer sigmoid network, the gradient at layer 1 can be as small as $0.25^5 \\approx 0.001$ - the network learns extremely slowly or not at all. <strong>Never use sigmoid in hidden layers of deep networks.</strong>',
+      layers: [
+        {name:'Output (binary)', primary:true},
+        {name:'Logistic regression', primary:true},
+        {name:'LSTM gates', primary:false},
+        {name:'Hidden layers', avoid:true}
+      ]
+    }
+  },
+  tanh: {
+    name: 'Tanh',
+    formulaTeX: String.raw`$$\tanh(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$$`,
+    derivTeX:   String.raw`$$\tanh'(x) = 1 - \tanh^2(x)$$`,
+    titleTeX:   String.raw`Tanh: $\tanh(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$`,
+    f:  x => Math.tanh(x),
+    df: x => 1 - Math.tanh(x)**2,
+    color: '#00838F',
+    range: '(-1, 1)',
+    saturates: 'Yes - both ends',
+    use: 'Hidden (older)',
+    note: x => Math.abs(x) > 2.5 ? 'Saturated: gradient collapses. Deep networks suffer vanishing gradients.' : 'Active region. Zero-centered output helps training.',
+    props: [
+      {label:'Range', val:'(-1, 1)'},
+      {label:'Saturates', val:'Both ends'},
+      {label:'Zero-centered', val:'Yes'},
+      {label:'Gradient max', val:'1.0 at x=0'}
+    ],
+    guidance: {
+      whenToUse: 'Use tanh in <strong>recurrent networks (LSTMs, GRUs)</strong> where zero-centered outputs matter for gate computations. It is also used in shallow feedforward networks as a moderate improvement over sigmoid. In modern deep CNNs and MLPs, prefer ReLU instead.',
+      gradientRisk: 'vanishing',
+      gradientDetail: 'Tanh saturates at both ends with derivative approaching 0 for large $|x|$. Its max derivative is 1.0 (better than sigmoid\'s 0.25), but it still causes vanishing gradients in deep networks. Each saturated layer reduces gradient magnitude significantly.',
+      layers: [
+        {name:'LSTM/GRU gates', primary:true},
+        {name:'Shallow hidden layers', primary:true},
+        {name:'RNN hidden state', primary:false},
+        {name:'Deep hidden layers', avoid:true}
+      ]
+    }
+  },
+  relu: {
+    name: 'ReLU',
+    formulaTeX: String.raw`$$\text{ReLU}(x) = \max(0,\, x)$$`,
+    derivTeX:   String.raw`$$\text{ReLU}'(x) = \begin{cases} 1 & x > 0 \\ 0 & x \leq 0 \end{cases}$$`,
+    titleTeX:   String.raw`ReLU: $\max(0, x)$`,
+    f:  x => Math.max(0, x),
+    df: x => x > 0 ? 1 : 0,
+    color: '#00695C',
+    note: x => x < 0 ? 'Negative input: output = 0, gradient = 0. If this neuron always gets negative input, it is "dead" - it never updates.' : 'Positive input: output = x, gradient = 1. No vanishing gradient here.',
+    props: [
+      {label:'Range', val:'[0, +inf)'},
+      {label:'Saturates', val:'Negative half only'},
+      {label:'Zero-centered', val:'No'},
+      {label:'Dead neuron risk', val:'Yes (if x always < 0)'}
+    ],
+    guidance: {
+      whenToUse: '<strong>Default choice for almost all hidden layers</strong> in CNNs and MLPs. Start with ReLU unless you have a specific reason not to. It is computationally cheap (just a max), converges fast, and works extremely well in practice. Use He initialization with ReLU.',
+      gradientRisk: 'partial',
+      gradientDetail: 'No vanishing gradient for active (positive) neurons - gradient = 1 passes through unchanged, enabling deep networks to train. Risk: <strong>dead neurons</strong> - if a neuron\'s weights drift so all inputs are negative, gradient = 0 permanently and that neuron never recovers. Mitigate with careful learning rate tuning or use Leaky ReLU.',
+      layers: [
+        {name:'Conv2D hidden layers', primary:true},
+        {name:'Dense hidden layers', primary:true},
+        {name:'ResNet blocks', primary:true},
+        {name:'Output layer', avoid:true}
+      ]
+    }
+  },
+  leaky: {
+    name: 'Leaky ReLU',
+    formulaTeX: String.raw`$$\text{LeakyReLU}(x) = \max(0.01x,\; x)$$`,
+    derivTeX:   String.raw`$$\text{LeakyReLU}'(x) = \begin{cases} 1 & x > 0 \\ 0.01 & x \leq 0 \end{cases}$$`,
+    titleTeX:   String.raw`Leaky ReLU: $\max(0.01x,\, x)$`,
+    f:  x => x > 0 ? x : 0.01*x,
+    df: x => x > 0 ? 1 : 0.01,
+    color: '#E65100',
+    note: x => x < 0 ? 'Small negative slope (0.01) keeps gradient alive. Neuron stays active even for negative inputs.' : 'Positive region identical to ReLU.',
+    props: [
+      {label:'Range', val:'(-inf, +inf)'},
+      {label:'Saturates', val:'No'},
+      {label:'Alpha (neg slope)', val:'0.01 (fixed)'},
+      {label:'Dead neuron risk', val:'No'}
+    ],
+    guidance: {
+      whenToUse: 'Use Leaky ReLU when you observe <strong>dead neurons with standard ReLU</strong> - for example, if many neurons output zero throughout training. Also common in <strong>GANs</strong> (especially the discriminator) where stable gradient flow in negative regions is critical for adversarial training.',
+      gradientRisk: 'low',
+      gradientDetail: 'The small negative slope (0.01) ensures gradient is never exactly zero. No vanishing gradient in either region - positive slope = 1, negative slope = 0.01. No dead neurons. The gradient asymmetry (1 vs 0.01) is mild and does not cause exploding gradients.',
+      layers: [
+        {name:'GAN discriminator', primary:true},
+        {name:'Deep hidden layers', primary:true},
+        {name:'Generative models', primary:true},
+        {name:'Output layer', avoid:true}
+      ]
+    }
+  },
+  elu: {
+    name: 'ELU',
+    formulaTeX: String.raw`$$\text{ELU}(x) = \begin{cases} x & x > 0 \\ \alpha(e^x - 1) & x \leq 0 \end{cases}$$`,
+    derivTeX:   String.raw`$$\text{ELU}'(x) = \begin{cases} 1 & x > 0 \\ \text{ELU}(x) + \alpha & x \leq 0 \end{cases}$$`,
+    titleTeX:   String.raw`ELU: $x$ if $x>0$, else $\alpha(e^x-1)$`,
+    f:  (x, a=1) => x > 0 ? x : a*(Math.exp(x)-1),
+    df: (x, a=1) => x > 0 ? 1 : a*Math.exp(x),
+    color: '#6A1B9A',
+    note: x => x < -3 ? 'Deep negative: output approaches -alpha. Smooth saturation preserves gradient signal better than hard zero.' : x < 0 ? 'Negative region: smooth exponential curve, always negative. Pushes mean activations toward zero.' : 'Positive region: linear, identical to ReLU.',
+    props: [
+      {label:'Range', val:'(-alpha, +inf)'},
+      {label:'Saturates', val:'Soft left (exp decay)'},
+      {label:'Zero-centered', val:'Approximately yes'},
+      {label:'Computationally', val:'Slower (exp call)'}
+    ],
+    guidance: {
+      whenToUse: 'Use ELU when you want <strong>approximately zero-centered activations without batch normalization</strong>. It often achieves faster convergence than ReLU in practice. A good choice for deep networks where you cannot use batch norm (e.g., small batch sizes) or want smoother gradient flow.',
+      gradientRisk: 'low',
+      gradientDetail: 'Positive region: gradient = 1, identical to ReLU. Negative region: smooth exponential with gradient = $\\alpha e^x$ (always positive, never zero). Soft saturation as $x \\to -\\infty$ means very large negative inputs produce tiny but non-zero gradients. No dead neurons, no vanishing gradient in practice.',
+      layers: [
+        {name:'Deep hidden layers', primary:true},
+        {name:'Without BatchNorm', primary:true},
+        {name:'Research architectures', primary:false},
+        {name:'Output layer', avoid:true}
+      ]
+    }
+  }
+};
+
+let currentFn = 'sigmoid';
+let deadMode = false;
+
+// SVG helpers
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+// Plot coordinate mapping
+const W = 580, H_SVG = 340;
+const PAD = {l:54, r:20, t:20, b:40};
+const plotW = W - PAD.l - PAD.r;
+const plotH = H_SVG - PAD.t - PAD.b;
+const xMin = -5, xMax = 5, yMin = -1.5, yMax = 1.5;
+
+function toSVG(x, y) {
+  const px = PAD.l + (x - xMin) / (xMax - xMin) * plotW;
+  const py = PAD.t + (1 - (y - yMin) / (yMax - yMin)) * plotH;
+  return [px, py];
+}
+
+function drawAxes(svg) {
+  // Grid
+  for (let x = -4; x <= 4; x++) {
+    const [px] = toSVG(x, 0);
+    svg.appendChild(el('line', {x1:px, y1:PAD.t, x2:px, y2:PAD.t+plotH, stroke:'#E0E7EE', 'stroke-width':'1'}));
+  }
+  for (let y = -1; y <= 1; y += 0.5) {
+    const [,py] = toSVG(0, y);
+    svg.appendChild(el('line', {x1:PAD.l, y1:py, x2:PAD.l+plotW, y2:py, stroke:'#E0E7EE', 'stroke-width':'1'}));
+  }
+  // Axes
+  const [ox, oy] = toSVG(0, 0);
+  svg.appendChild(el('line', {x1:PAD.l, y1:oy, x2:PAD.l+plotW, y2:oy, stroke:'#90A4AE', 'stroke-width':'1.5'}));
+  svg.appendChild(el('line', {x1:ox, y1:PAD.t, x2:ox, y2:PAD.t+plotH, stroke:'#90A4AE', 'stroke-width':'1.5'}));
+  // X labels
+  for (let x = -4; x <= 4; x += 2) {
+    const [px, py] = toSVG(x, yMin);
+    const t = el('text', {x:px, y:py+16, 'text-anchor':'middle', 'font-size':'11', fill:'#546E7A'});
+    t.textContent = x;
+    svg.appendChild(t);
+  }
+  // Y labels
+  for (let y = -1; y <= 1; y += 0.5) {
+    const [px, py] = toSVG(xMin, y);
+    const t = el('text', {x:px-6, y:py+4, 'text-anchor':'end', 'font-size':'11', fill:'#546E7A'});
+    t.textContent = y.toFixed(1);
+    svg.appendChild(t);
+  }
+  // Labels
+  const lx = el('text', {x:PAD.l+plotW/2, y:H_SVG-2, 'text-anchor':'middle', 'font-size':'12', fill:'#546E7A'});
+  lx.textContent = 'x';
+  svg.appendChild(lx);
+}
+
+function buildPath(fn, steps=300) {
+  let d = '';
+  for (let i = 0; i <= steps; i++) {
+    const x = xMin + i / steps * (xMax - xMin);
+    const y = Math.max(yMin, Math.min(yMax, fn(x)));
+    const [px, py] = toSVG(x, y);
+    d += (i === 0 ? 'M' : 'L') + px.toFixed(2) + ',' + py.toFixed(2) + ' ';
+  }
+  return d;
+}
+
+function renderPlot(fnKey) {
+  const svg = document.getElementById('plot-svg');
+  svg.innerHTML = '';
+  const fn = FNS[fnKey];
+
+  // Saturation shading for sigmoid/tanh
+  if (fnKey === 'sigmoid' || fnKey === 'tanh') {
+    const [x1] = toSVG(xMin, 0), [x2] = toSVG(-3, 0);
+    const [x3] = toSVG(3, 0), [x4] = toSVG(xMax, 0);
+    const rect1 = el('rect', {x:x1, y:PAD.t, width:x2-x1, height:plotH, fill:'#FFEBEE', opacity:'0.5'});
+    const rect2 = el('rect', {x:x3, y:PAD.t, width:x4-x3, height:plotH, fill:'#FFEBEE', opacity:'0.5'});
+    svg.appendChild(rect1);
+    svg.appendChild(rect2);
+  }
+  // Dead zone shading for ReLU family
+  if (fnKey === 'relu' || fnKey === 'leaky' || fnKey === 'elu') {
+    const [x1] = toSVG(xMin, 0), [x2] = toSVG(0, 0);
+    svg.appendChild(el('rect', {x:x1, y:PAD.t, width:x2-x1, height:plotH, fill:'#FFF3E0', opacity:'0.5'}));
+  }
+
+  drawAxes(svg);
+
+  // Derivative curve (dashed)
+  const derivPath = buildPath(fn.df);
+  svg.appendChild(el('path', {d:derivPath, stroke:fn.color, 'stroke-width':'2', fill:'none', 'stroke-dasharray':'6 4', opacity:'0.6'}));
+
+  // Main function curve
+  let fEff = fn.f;
+  if (deadMode && (fnKey === 'relu' || fnKey === 'leaky' || fnKey === 'elu')) {
+    fEff = x => fn.f(x - 4); // shift all inputs to negative
+  }
+  const mainPath = buildPath(fEff);
+  svg.appendChild(el('path', {d:mainPath, stroke:fn.color, 'stroke-width':'3', fill:'none'}));
+
+  // Legend
+  const ly = PAD.t + 14;
+  svg.appendChild(el('line', {x1:PAD.l+4, y1:ly, x2:PAD.l+28, y2:ly, stroke:fn.color, 'stroke-width':'3'}));
+  const lt = el('text', {x:PAD.l+32, y:ly+4, 'font-size':'12', fill:fn.color, 'font-weight':'bold'});
+  lt.textContent = 'f(x)';
+  svg.appendChild(lt);
+  svg.appendChild(el('line', {x1:PAD.l+70, y1:ly, x2:PAD.l+94, y2:ly, stroke:fn.color, 'stroke-width':'2', 'stroke-dasharray':'5 3'}));
+  const lt2 = el('text', {x:PAD.l+98, y:ly+4, 'font-size':'12', fill:fn.color, opacity:'0.8'});
+  lt2.textContent = "f'(x)";
+  svg.appendChild(lt2);
+
+  // Live dot (updated by slider)
+  svg.appendChild(el('circle', {id:'live-dot', cx:0, cy:0, r:7, fill:fn.color, stroke:'#fff', 'stroke-width':'2'}));
+  svg.appendChild(el('circle', {id:'deriv-dot', cx:0, cy:0, r:5, fill:fn.color, stroke:'#fff', 'stroke-width':'2', opacity:'0.6'}));
+
+  updateDot(fnKey);
+}
+
+function updateDot(fnKey) {
+  const x = parseFloat(document.getElementById('x-slider').value);
+  const fn = FNS[fnKey];
+  let fEff = fn.f;
+  if (deadMode && (fnKey === 'relu' || fnKey === 'leaky' || fnKey === 'elu')) {
+    fEff = xv => fn.f(xv - 4);
+  }
+  const y = Math.max(yMin, Math.min(yMax, fEff(x)));
+  const dy = Math.max(yMin, Math.min(yMax, fn.df(deadMode ? x-4 : x)));
+  const [px, py] = toSVG(x, y);
+  const [dpx, dpy] = toSVG(x, dy);
+  const dot = document.getElementById('live-dot');
+  const ddot = document.getElementById('deriv-dot');
+  if (dot) { dot.setAttribute('cx', px); dot.setAttribute('cy', py); }
+  if (ddot) { ddot.setAttribute('cx', dpx); ddot.setAttribute('cy', dpy); }
+
+  document.getElementById('x-val').textContent = x.toFixed(2);
+  document.getElementById('fx-val').textContent = fEff(x).toFixed(4);
+  document.getElementById('dfx-val').textContent = fn.df(deadMode ? x-4 : x).toFixed(4);
+  document.getElementById('neu-pre').textContent = x.toFixed(2);
+  document.getElementById('neu-out').textContent = fEff(x).toFixed(4);
+  document.getElementById('neu-deriv').textContent = fn.df(deadMode ? x-4 : x).toFixed(4);
+  document.getElementById('neuron-note').textContent = fn.note(deadMode ? x-4 : x);
+}
+
+function renderGuidance(fnKey) {
+  const fn = FNS[fnKey];
+  const g = fn.guidance;
+  document.getElementById('guidance-title').textContent = 'When to Use: ' + fn.name;
+  document.getElementById('g-when').innerHTML = g.whenToUse;
+
+  const riskLabels = {vanishing:'Vanishing Gradient Risk', partial:'Partial Risk (Dead Neurons)', low:'Low Risk'};
+  const riskClasses = {vanishing:'risk-vanishing', partial:'risk-partial', low:'risk-low'};
+  document.getElementById('g-risk-badge').innerHTML =
+    `<span class="risk-badge ${riskClasses[g.gradientRisk]}">${riskLabels[g.gradientRisk]}</span>`;
+  document.getElementById('g-risk').innerHTML = g.gradientDetail;
+
+  document.getElementById('g-layers').innerHTML = g.layers.map(l =>
+    `<span class="layer-chip${l.primary?' primary':''}${l.avoid?' avoid':''}">${l.name}</span>`
+  ).join('');
+
+  const gc = document.getElementById('guidance-card');
+  if (window.renderMathInElement) {
+    renderMathInElement(gc, {
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false
+    });
+  }
+}
+
+function renderInfo(fnKey) {
+  const fn = FNS[fnKey];
+  document.getElementById('fn-name').textContent = fn.name;
+  document.getElementById('fn-formula').innerHTML = fn.formulaTeX;
+  document.getElementById('fn-deriv').innerHTML = fn.derivTeX;
+  document.getElementById('plot-title').innerHTML = fn.titleTeX;
+  const pg = document.getElementById('prop-grid');
+  pg.innerHTML = fn.props.map(p =>
+    `<div class="prop-item"><div class="label">${p.label}</div>${p.val}</div>`
+  ).join('');
+  if (window.renderMathInElement) {
+    renderMathInElement(document.getElementById('formula-card'), {
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false
+    });
+    renderMathInElement(document.getElementById('plot-title'), {
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false
+    });
+  }
+  // Dead ReLU toggle visibility
+  document.getElementById('dead-row').style.display =
+    (fnKey === 'relu' || fnKey === 'leaky' || fnKey === 'elu') ? 'flex' : 'none';
+  renderGuidance(fnKey);
+}
+
+function setFn(fnKey) {
+  currentFn = fnKey;
+  deadMode = false;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.tab-btn[data-fn="${fnKey}"]`).classList.add('active');
+
+  const sv = document.getElementById('single-view');
+  const cv = document.getElementById('compare-view');
+  const gc = document.getElementById('guidance-card');
+  if (fnKey === 'compare') {
+    sv.style.display = 'none';
+    gc.style.display = 'none';
+    cv.classList.add('active');
+    renderCompare();
+    if (window.renderMathInElement) {
+      renderMathInElement(cv, {
+        delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+        throwOnError:false
+      });
+    }
+  } else {
+    sv.style.display = '';
+    gc.style.display = '';
+    cv.classList.remove('active');
+    renderInfo(fnKey);
+    renderPlot(fnKey);
+  }
+}
+
+function toggleDead() {
+  deadMode = !deadMode;
+  const btn = document.getElementById('dead-btn');
+  btn.classList.toggle('active', deadMode);
+  document.getElementById('dead-label').textContent = deadMode
+    ? 'Dead mode ON: inputs shifted to always-negative region. Watch gradient = 0.'
+    : 'Show what happens when all inputs are negative (neuron never activates).';
+  renderPlot(currentFn);
+}
+
+document.getElementById('x-slider').addEventListener('input', () => {
+  updateDot(currentFn);
+});
+
+// Compare All render
+function renderCompare() {
+  const svg = document.getElementById('cmp-svg');
+  svg.innerHTML = '';
+  const W2 = 760, H2 = 360;
+  const PAD2 = {l:54, r:20, t:20, b:40};
+  const pw = W2 - PAD2.l - PAD2.r;
+  const ph = H2 - PAD2.t - PAD2.b;
+  const xMn = -5, xMx = 5, yMn = -1.5, yMx = 1.5;
+
+  function tSVG2(x, y) {
+    return [PAD2.l + (x-xMn)/(xMx-xMn)*pw, PAD2.t + (1-(y-yMn)/(yMx-yMn))*ph];
+  }
+
+  // Grid + axes
+  for (let xg = -4; xg <= 4; xg++) {
+    const [px] = tSVG2(xg, 0);
+    svg.appendChild(el('line', {x1:px, y1:PAD2.t, x2:px, y2:PAD2.t+ph, stroke:'#E0E7EE', 'stroke-width':'1'}));
+  }
+  for (let yg = -1; yg <= 1; yg += 0.5) {
+    const [,py] = tSVG2(0, yg);
+    svg.appendChild(el('line', {x1:PAD2.l, y1:py, x2:PAD2.l+pw, y2:py, stroke:'#E0E7EE', 'stroke-width':'1'}));
+  }
+  const [oxc, oyc] = tSVG2(0, 0);
+  svg.appendChild(el('line', {x1:PAD2.l, y1:oyc, x2:PAD2.l+pw, y2:oyc, stroke:'#90A4AE', 'stroke-width':'1.5'}));
+  svg.appendChild(el('line', {x1:oxc, y1:PAD2.t, x2:oxc, y2:PAD2.t+ph, stroke:'#90A4AE', 'stroke-width':'1.5'}));
+  for (let xg = -4; xg <= 4; xg += 2) {
+    const [px, py] = tSVG2(xg, yMn);
+    const t = el('text', {x:px, y:py+16, 'text-anchor':'middle', 'font-size':'11', fill:'#546E7A'});
+    t.textContent = xg; svg.appendChild(t);
+  }
+  for (let yg = -1; yg <= 1; yg += 0.5) {
+    const [px, py] = tSVG2(xMn, yg);
+    const t = el('text', {x:px-6, y:py+4, 'text-anchor':'end', 'font-size':'11', fill:'#546E7A'});
+    t.textContent = yg.toFixed(1); svg.appendChild(t);
+  }
+
+  const fnKeys = ['sigmoid','tanh','relu','leaky','elu'];
+  fnKeys.forEach(k => {
+    const fn = FNS[k];
+    let d = '';
+    for (let i = 0; i <= 400; i++) {
+      const x = xMn + i/400*(xMx-xMn);
+      const y = Math.max(yMn, Math.min(yMx, fn.f(x)));
+      const [px, py] = tSVG2(x, y);
+      d += (i===0?'M':'L') + px.toFixed(2) + ',' + py.toFixed(2) + ' ';
+    }
+    svg.appendChild(el('path', {d, stroke:fn.color, 'stroke-width':'2.5', fill:'none'}));
+  });
+}
+
+// Init
+setFn('sigmoid');
+</script>
+</body>
+</html>
